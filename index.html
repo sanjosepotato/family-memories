@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家族の思い出 📸</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Shippori+Mincho:wght@400;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf6f0;--warm:#f5ede0;--paper:#fffdf8;--ink:#2c2416;--ink-light:#6b5a45;--accent:#c17b3a;--accent-soft:#e8c99a;--blush:#e8d5c4;--border:#ddd0bc;--shadow:rgba(44,36,22,0.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Serif JP',serif;background:var(--cream);color:var(--ink);min-height:100vh}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fdf6ee,#f0e6d3)}
+.login-card{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:56px 48px;width:420px;text-align:center;box-shadow:0 8px 48px var(--shadow);animation:fadeUp .6s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.login-ornament{font-size:40px;margin-bottom:16px;display:block}
+.login-title{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);margin-bottom:6px}
+.login-subtitle{font-size:12px;color:var(--ink-light);letter-spacing:.12em;margin-bottom:36px}
+.login-input{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Noto Serif JP',serif;font-size:14px;color:var(--ink);margin-bottom:12px;outline:none;transition:border-color .2s}
+.login-input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:2px;font-family:'Noto Serif JP',serif;font-size:14px;letter-spacing:.08em;cursor:pointer;transition:background .2s}
+.login-btn:hover{background:#a8692d}
+.login-error{color:#b94040;font-size:12px;margin-top:10px}
+.login-hint{margin-top:20px;font-size:11px;color:var(--ink-light);line-height:1.7}
+header{background:var(--paper);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px var(--shadow)}
+.header-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.header-actions{display:flex;gap:12px;align-items:center}
+.btn-outline{padding:7px 16px;border:1px solid var(--border);background:transparent;border-radius:2px;font-family:'Noto Serif JP',serif;font-size:12px;color:var(--ink-light);cursor:pointer;letter-spacing:.06em;transition:all .2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{padding:8px 20px;background:var(--accent);color:#fff;border:none;border-radius:2px;font-family:'Noto Serif JP',serif;font-size:12px;letter-spacing:.06em;cursor:pointer;transition:background .2s}
+.btn-primary:hover{background:#a8692d}
+.app-layout{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{width:220px;background:var(--paper);border-right:1px solid var(--border);padding:32px 0;flex-shrink:0}
+.sidebar-section{padding:0 20px;margin-bottom:32px}
+.sidebar-label{font-size:10px;letter-spacing:.14em;color:var(--ink-light);margin-bottom:12px;text-transform:uppercase}
+.sidebar-stat{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;color:var(--ink);border-bottom:1px solid var(--warm)}
+.sidebar-stat strong{font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent)}
+.filter-btn{display:block;width:100%;padding:8px 12px;background:none;border:none;border-radius:2px;text-align:left;font-family:'Noto Serif JP',serif;font-size:13px;color:var(--ink-light);cursor:pointer;transition:all .15s;margin-bottom:2px}
+.filter-btn:hover{background:var(--warm);color:var(--ink)}
+.filter-btn.active{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.content{flex:1;padding:36px 40px;overflow-y:auto}
+.timeline{position:relative}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--accent-soft),var(--border))}
+.timeline-group{margin-bottom:48px}
+.timeline-date{font-family:'DM Serif Display',serif;font-size:15px;color:var(--accent);margin-bottom:20px;padding-left:24px;position:relative}
+.timeline-date::before{content:'';position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--accent)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding-left:24px}
+.memory-card{background:var(--paper);border:1px solid var(--border);border-radius:3px;overflow:hidden;box-shadow:0 2px 12px var(--shadow);transition:box-shadow .25s,transform .25s;cursor:pointer}
+.memory-card:hover{box-shadow:0 8px 32px rgba(44,36,22,.12);transform:translateY(-2px)}
+.card-media{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.card-media-placeholder{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,var(--warm),var(--blush));display:flex;align-items:center;justify-content:center;font-size:48px}
+.card-body{padding:16px}
+.card-title{font-family:'Shippori Mincho',serif;font-size:15px;color:var(--ink);margin-bottom:6px;font-weight:600}
+.card-text{font-size:12px;color:var(--ink-light);line-height:1.7;margin-bottom:10px}
+.card-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-light);border-top:1px solid var(--warm);padding-top:10px}
+.card-tag{background:var(--accent-soft);color:var(--ink);padding:2px 8px;border-radius:20px;font-size:10px}
+.empty-state{text-align:center;padding:80px 40px;color:var(--ink-light)}
+.empty-state .icon{font-size:56px;margin-bottom:16px}
+.empty-state h3{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px;color:var(--ink)}
+.empty-state p{font-size:14px;line-height:1.8}
+.modal-overlay{position:fixed;inset:0;background:rgba(44,36,22,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper);border:1px solid var(--border);border-radius:4px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(44,36,22,.2);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:24px 28px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-light);padding:4px 8px;border-radius:2px;transition:background .15s}
+.modal-close:hover{background:var(--warm)}
+.modal-body{padding:24px 28px}
+.modal-footer{padding:16px 28px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:12px;letter-spacing:.08em;color:var(--ink-light);margin-bottom:8px}
+.form-input,.form-textarea,.form-select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:2px;background:var(--cream);font-family:'Noto Serif JP',serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.7}
+.drop-zone{border:2px dashed var(--border);border-radius:3px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:var(--cream)}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:var(--warm)}
+.drop-zone-icon{font-size:32px;margin-bottom:8px}
+.drop-zone-text{font-size:13px;color:var(--ink-light)}
+.preview-img{width:100%;max-height:200px;object-fit:cover;border-radius:2px;margin-top:12px;display:block}
+.view-modal-img{width:100%;max-height:360px;object-fit:cover;border-radius:2px;display:block}
+.view-modal-title{font-family:'Shippori Mincho',serif;font-size:20px;margin:20px 0 10px}
+.view-modal-text{font-size:14px;line-height:1.85;color:var(--ink-light);white-space:pre-wrap}
+.view-modal-meta{display:flex;gap:16px;margin-top:16px;font-size:12px;color:var(--ink-light);border-top:1px solid var(--warm);padding-top:14px}
+.settings-section{padding:20px 28px;border-bottom:1px solid var(--border)}
+.settings-section h4{font-family:'DM Serif Display',serif;font-size:15px;margin-bottom:14px}
+.pw-row{display:flex;gap:8px}
+.pw-row .form-input{flex:1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useRef,useEffect}=React;
+const STORAGE_KEY='family_memories_v1',PASS_KEY='family_memories_pass';
+const TAGS=['初めて','誕生日','お出かけ','日常','季節','家族','成長'];
+function loadData(){try{const r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):[]}catch{return[]}}
+function saveData(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d))}
+function loadPass(){return localStorage.getItem(PASS_KEY)||'family2024'}
+function savePass(p){localStorage.setItem(PASS_KEY,p)}
+function formatDate(iso){return new Date(iso).toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'})}
+function groupByMonth(mems){const g={};[...mems].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(m=>{const d=new Date(m.date),k=`${d.getFullYear()}年${d.getMonth()+1}月`;if(!g[k])g[k]=[];g[k].push(m)});return g}
+
+function Login({onLogin}){
+  const[pw,setPw]=useState('');const[err,setErr]=useState('');
+  const h=()=>{if(pw===loadPass())onLogin();else setErr('パスワードが違います')};
+  return(<div className="login-screen"><div className="login-card">
+    <span className="login-ornament">🌸</span>
+    <h1 className="login-title">Family Memories</h1>
+    <p className="login-subtitle">大切な思い出を、家族だけで</p>
+    <input className="login-input" type="password" placeholder="パスワードを入力..." value={pw} onChange={e=>{setPw(e.target.value);setErr('')}} onKeyDown={e=>e.key==='Enter'&&h()} autoFocus/>
+    <button className="login-btn" onClick={h}>アルバムを開く</button>
+    {err&&<p className="login-error">⚠️ {err}</p>}
+    <p className="login-hint">初期パスワード: <strong>family2024</strong><br/>設定から変更できます</p>
+  </div></div>);
+}
+
+function AddModal({onClose,onSave}){
+  const[title,setTitle]=useState('');const[text,setText]=useState('');const[tag,setTag]=useState('日常');
+  const[date,setDate]=useState(new Date().toISOString().slice(0,10));
+  const[mediaData,setMediaData]=useState(null);const[mediaType,setMediaType]=useState(null);const[drag,setDrag]=useState(false);
+  const fileRef=useRef();
+  const hf=f=>{if(!f)return;const r=new FileReader();r.onload=e=>{setMediaData(e.target.result);setMediaType(f.type.startsWith('video')?'video':'image')};r.readAsDataURL(f)};
+  const save=()=>{if(!title.trim())return alert('タイトルを入力してください');onSave({id:Date.now(),title,text,tag,date,mediaData,mediaType});onClose()};
+  return(<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal">
+      <div className="modal-header"><span className="modal-title">思い出を記録する ✏️</span><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="modal-body">
+        <div className="form-group">
+          <label className="form-label">写真・動画</label>
+          <div className={`drop-zone${drag?' dragover':''}`} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);hf(e.dataTransfer.files[0])}} onClick={()=>fileRef.current.click()}>
+            <div className="drop-zone-icon">{mediaData?'✅':'📷'}</div>
+            <div className="drop-zone-text">{mediaData?'ファイルを変更するにはクリック':'クリックまたはドラッグ＆ドロップ'}</div>
+            <input ref={fileRef} type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>hf(e.target.files[0])}/>
+          </div>
+          {mediaData&&mediaType==='image'&&<img src={mediaData} className="preview-img" alt="p"/>}
+          {mediaData&&mediaType==='video'&&<video src={mediaData} className="preview-img" controls style={{maxHeight:200}}/>}
+        </div>
+        <div className="form-group"><label className="form-label">タイトル *</label><input className="form-input" value={title} onChange={e=>setTitle(e.target.value)} placeholder="例: 初めて笑った日"/></div>
+        <div className="form-group"><label className="form-label">日付</label><input type="date" className="form-input" value={date} onChange={e=>setDate(e.target.value)}/></div>
+        <div className="form-group"><label className="form-label">タグ</label><select className="form-select" value={tag} onChange={e=>setTag(e.target.value)}>{TAGS.map(t=><option key={t}>{t}</option>)}</select></div>
+        <div className="form-group"><label className="form-label">日記・メモ</label><textarea className="form-textarea" value={text} onChange={e=>setText(e.target.value)} placeholder="この日の出来事、気持ち、子供の様子など..."/></div>
+      </div>
+      <div className="modal-footer"><button className="btn-outline" onClick={onClose}>キャンセル</button><button className="btn-primary" onClick={save}>保存する</button></div>
+    </div>
+  </div>);
+}
+
+function ViewModal({memory,onClose,onDelete}){
+  return(<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal">
+      <div className="modal-header"><span className="modal-title">{memory.tag&&<span className="card-tag">{memory.tag}</span>}</span><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="modal-body">
+        {memory.mediaData&&memory.mediaType==='image'&&<img src={memory.mediaData} className="view-modal-img" alt={memory.title}/>}
+        {memory.mediaData&&memory.mediaType==='video'&&<video src={memory.mediaData} className="view-modal-img" controls/>}
+        {!memory.mediaData&&<div style={{textAlign:'center',fontSize:64,padding:'24px 0'}}>📸</div>}
+        <h2 className="view-modal-title">{memory.title}</h2>
+        {memory.text&&<p className="view-modal-text">{memory.text}</p>}
+        <div className="view-modal-meta"><span>📅 {formatDate(memory.date)}</span></div>
+      </div>
+      <div className="modal-footer">
+        <button className="btn-outline" onClick={()=>{if(window.confirm('削除しますか？')){onDelete(memory.id);onClose()}}}>🗑 削除</button>
+        <button className="btn-primary" onClick={onClose}>閉じる</button>
+      </div>
+    </div>
+  </div>);
+}
+
+function SettingsModal({onClose,onExport,onImport,memoryCount}){
+  const[nPw,setNPw]=useState('');const[conf,setConf]=useState('');const[msg,setMsg]=useState('');
+  const fr=useRef();
+  const cp=()=>{if(!nPw)return setMsg('入力してください');if(nPw!==conf)return setMsg('一致しません');savePass(nPw);setMsg('✅ 変更しました');setNPw('');setConf('')};
+  return(<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal">
+      <div className="modal-header"><span className="modal-title">設定 ⚙️</span><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="settings-section">
+        <h4>🔒 パスワード変更</h4>
+        <div className="form-group"><input className="form-input" type="password" value={nPw} onChange={e=>setNPw(e.target.value)} placeholder="新しいパスワード"/></div>
+        <div className="pw-row"><input className="form-input" type="password" value={conf} onChange={e=>setConf(e.target.value)} placeholder="確認"/><button className="btn-primary" onClick={cp}>変更</button></div>
+        {msg&&<p style={{fontSize:12,marginTop:8,color:'#4a7c59'}}>{msg}</p>}
+      </div>
+      <div className="settings-section">
+        <h4>💾 データのエクスポート / インポート</h4>
+        <p style={{fontSize:12,color:'var(--ink-light)',marginBottom:14,lineHeight:1.7}}>現在 <strong>{memoryCount}件</strong> の思い出が保存されています。</p>
+        <div style={{display:'flex',gap:8}}>
+          <button className="btn-outline" onClick={onExport}>📥 エクスポート</button>
+          <button className="btn-outline" onClick={()=>fr.current.click()}>📤 インポート</button>
+          <input ref={fr} type="file" accept=".json" style={{display:'none'}} onChange={e=>{const f=e.target.files[0];if(f)onImport(f)}}/>
+        </div>
+      </div>
+      <div className="modal-footer"><button className="btn-primary" onClick={onClose}>閉じる</button></div>
+    </div>
+  </div>);
+}
+
+function App(){
+  const[authed,setAuthed]=useState(false);const[memories,setMemories]=useState([]);
+  const[showAdd,setShowAdd]=useState(false);const[showSettings,setShowSettings]=useState(false);const[viewMemory,setViewMemory]=useState(null);
+  const[filterTag,setFilterTag]=useState('すべて');
+  useEffect(()=>{if(authed)setMemories(loadData())},[authed]);
+  const sm=d=>{setMemories(d);saveData(d)};
+  const addMemory=m=>sm([m,...memories]);
+  const deleteMemory=id=>sm(memories.filter(m=>m.id!==id));
+  const exportData=()=>{const b=new Blob([JSON.stringify(memories,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`family_memories_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u)};
+  const importData=file=>{const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(window.confirm(`${d.length}件インポートしますか？`)){const m=[...d,...memories].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);sm(m)}}catch{alert('読み込み失敗')}};r.readAsText(file)};
+  if(!authed)return<Login onLogin={()=>setAuthed(true)}/>;
+  const filtered=filterTag==='すべて'?memories:memories.filter(m=>m.tag===filterTag);
+  const grouped=groupByMonth(filtered);
+  const tc=TAGS.reduce((a,t)=>{a[t]=memories.filter(m=>m.tag===t).length;return a},{});
+  return(<div>
+    <header>
+      <div className="header-title"><span>🌸</span> Family Memories</div>
+      <div className="header-actions">
+        <button className="btn-outline" onClick={()=>setShowSettings(true)}>設定</button>
+        <button className="btn-primary" onClick={()=>setShowAdd(true)}>＋ 思い出を追加</button>
+      </div>
+    </header>
+    <div className="app-layout">
+      <aside className="sidebar">
+        <div className="sidebar-section">
+          <div className="sidebar-label">統計</div>
+          <div className="sidebar-stat"><span>思い出の数</span><strong>{memories.length}</strong></div>
+          <div className="sidebar-stat"><span>タグの種類</span><strong>{TAGS.filter(t=>tc[t]>0).length}</strong></div>
+        </div>
+        <div className="sidebar-section">
+          <div className="sidebar-label">フィルター</div>
+          <button className={`filter-btn${filterTag==='すべて'?' active':''}`} onClick={()=>setFilterTag('すべて')}>📚 すべて ({memories.length})</button>
+          {TAGS.map(t=>tc[t]>0&&<button key={t} className={`filter-btn${filterTag===t?' active':''}`} onClick={()=>setFilterTag(t)}>{t} ({tc[t]})</button>)}
+        </div>
+      </aside>
+      <main className="content">
+        {filtered.length===0?(
+          <div className="empty-state"><div className="icon">📷</div><h3>まだ思い出がありません</h3><p>「＋ 思い出を追加」ボタンから<br/>最初の思い出を記録しましょう</p></div>
+        ):(
+          <div className="timeline">
+            {Object.entries(grouped).map(([month,items])=>(
+              <div key={month} className="timeline-group">
+                <div className="timeline-date">{month}</div>
+                <div className="cards-grid">
+                  {items.map(m=>(
+                    <div key={m.id} className="memory-card" onClick={()=>setViewMemory(m)}>
+                      {m.mediaData&&m.mediaType==='image'?<img src={m.mediaData} className="card-media" alt={m.title}/>
+                       :m.mediaData&&m.mediaType==='video'?<video src={m.mediaData} className="card-media"/>
+                       :<div className="card-media-placeholder">📸</div>}
+                      <div className="card-body">
+                        <div className="card-title">{m.title}</div>
+                        {m.text&&<div className="card-text">{m.text.slice(0,80)}{m.text.length>80?'…':''}</div>}
+                        <div className="card-meta"><span>{formatDate(m.date)}</span><span className="card-tag">{m.tag}</span></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+    {showAdd&&<AddModal onClose={()=>setShowAdd(false)} onSave={addMemory}/>}
+    {viewMemory&&<ViewModal memory={viewMemory} onClose={()=>setViewMemory(null)} onDelete={deleteMemory}/>}
+    {showSettings&&<SettingsModal onClose={()=>setShowSettings(false)} onExport={exportData} onImport={importData} memoryCount={memories.length}/>}
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
